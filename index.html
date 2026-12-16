@@ -2,16 +2,19 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Labdaki Penguenin Macerası</title>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html {
-      width: 100%; height: 100%; overflow: hidden;
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       background: #0f172a; color: white;
       font-family: 'Pixelify Sans', 'Courier New', monospace;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
     }
+    input { -webkit-user-select: text; user-select: text; }
 
     #arkaPlanVideo {
       position: fixed; inset: 0;
@@ -35,7 +38,7 @@
     #introVideo, #bossVideo { width: 100%; height: 100%; object-fit: cover; background: black; }
 
     h1 {
-      font-size: 50px; margin-bottom: 24px; letter-spacing: 2px; text-align: center;
+      font-size: clamp(26px, 6vw, 50px); margin-bottom: 24px; letter-spacing: 2px; text-align: center;
       padding: 0 20px;
       background: linear-gradient(180deg, #ffffff 15%, #bae6fd 55%, #38bdf8 100%);
       -webkit-background-clip: text; background-clip: text;
@@ -45,8 +48,8 @@
     }
 
     .buz-btn {
-      position: relative; min-width: 260px; padding: 14px 30px; margin: 10px 8px;
-      font-size: 22px; font-weight: 700; letter-spacing: 1.5px; font-family: inherit;
+      position: relative; min-width: min(260px, 84vw); padding: 14px 30px; margin: 10px 8px;
+      font-size: clamp(17px, 4.2vw, 22px); font-weight: 700; letter-spacing: 1.5px; font-family: inherit;
       cursor: pointer; color: #082f49; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
       border: 2px solid rgba(224, 242, 254, 0.9); border-radius: 14px;
       background: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(125, 211, 252, 0.88) 45%, rgba(14, 165, 233, 0.92) 100%);
@@ -69,7 +72,7 @@
     .buz-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     .buz-btn.ikincil {
-      font-size: 18px; padding: 12px 24px; color: #e0f2fe;
+      font-size: clamp(15px, 3.8vw, 18px); padding: 12px 24px; color: #e0f2fe;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
       border: 2px solid rgba(186, 230, 253, 0.55);
       background: linear-gradient(180deg, rgba(30, 58, 95, 0.78) 0%, rgba(15, 23, 42, 0.88) 100%);
@@ -94,7 +97,7 @@
 
     #hud {
       position: fixed; top: 16px; left: 20px; right: 20px;
-      display: flex; justify-content: space-between; align-items: flex-start;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
       pointer-events: none; z-index: 30;
     }
     .hud-kutu {
@@ -103,18 +106,59 @@
       text-shadow: 1px 1px 0 #000; backdrop-filter: blur(4px);
     }
     .hud-butonlar {
-      position: fixed; bottom: 16px; right: 20px; display: flex; gap: 10px; z-index: 30;
+      position: fixed; bottom: 16px; right: 20px; display: flex; gap: 10px; z-index: 33;
     }
     .kucuk-btn {
       padding: 8px 14px; font-size: 14px; font-family: inherit; font-weight: bold;
       background: rgba(15, 23, 42, 0.8); color: #e0f2fe;
       border: 2px solid #38bdf8; border-radius: 8px; cursor: pointer;
     }
+    .sadece-mobil { display: none; }
 
     #kahveSatiri {
       position: fixed; bottom: 20px; left: 20px; z-index: 30;
       border-color: #fde047; pointer-events: none;
     }
+
+    /* Mobil Dokunmatik Kontroller */
+    #mobilKontroller {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 14px;
+      padding: 0 16px;
+      justify-content: space-between; align-items: flex-end;
+      pointer-events: none; z-index: 32;
+    }
+    .mobil-grup {
+      display: flex; align-items: flex-end; gap: 12px;
+      pointer-events: auto;
+    }
+    .mobil-btn {
+      width: 66px; height: 66px;
+      border-radius: 50%;
+      border: 2px solid rgba(186, 230, 253, 0.85);
+      background: rgba(15, 23, 42, 0.62);
+      color: #e0f2fe;
+      font-family: inherit; font-size: 26px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      cursor: pointer;
+    }
+    .mobil-btn.zipla {
+      width: 76px; height: 76px; font-size: 28px;
+      border-color: #38bdf8; background: rgba(14, 165, 233, 0.45);
+    }
+    .mobil-btn.yetenek {
+      width: 58px; height: 58px; font-size: 22px;
+      border-color: #fde047; background: rgba(30, 41, 59, 0.72);
+    }
+    .mobil-btn.basili {
+      transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.75);
+      color: #082f49;
+    }
+    .mobil-btn.pasif { opacity: 0.4; }
 
     #haritaOverlay {
       position: fixed; inset: 0; background: rgba(8, 15, 35, 0.82);
@@ -122,15 +166,15 @@
       z-index: 45; text-align: center; padding: 20px;
     }
     #haritaOverlay img {
-      max-width: 340px; max-height: 340px; object-fit: contain;
+      max-width: min(340px, 78vw); max-height: 45vh; object-fit: contain;
       border: 3px solid #38bdf8; border-radius: 14px;
       background: rgba(15, 23, 42, 0.9); padding: 14px;
       box-shadow: 0 0 30px rgba(56, 189, 248, 0.6); margin-bottom: 18px;
     }
     #haritaOverlay h2 {
-      font-size: 36px; color: #fde047; text-shadow: 2px 2px 0 #000; margin-bottom: 10px;
+      font-size: clamp(22px, 5vw, 36px); color: #fde047; text-shadow: 2px 2px 0 #000; margin-bottom: 10px;
     }
-    #haritaOverlay p { font-size: 20px; color: #e0f2fe; }
+    #haritaOverlay p { font-size: clamp(15px, 3.5vw, 20px); color: #e0f2fe; }
 
     #seviyeSonuEkrani {
       position: fixed; inset: 0; background: rgba(8, 15, 35, 0.9);
@@ -138,7 +182,7 @@
       z-index: 40; text-align: center; padding: 20px; overflow-y: auto;
     }
     #seviyeSonuMesaj {
-      font-size: 19px; color: #bae6fd; margin-bottom: 16px;
+      font-size: clamp(15px, 3.5vw, 19px); color: #bae6fd; margin-bottom: 16px;
       max-width: 740px; line-height: 1.55; white-space: pre-line;
       background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(56, 189, 248, 0.55);
       border-radius: 14px; padding: 14px 22px;
@@ -153,11 +197,11 @@
     .son-istatistik-satir {
       display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px;
       margin-bottom: 14px; padding-bottom: 12px;
-      border-bottom: 1px solid rgba(125, 211, 252, 0.25); font-size: 20px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25); font-size: clamp(15px, 3.6vw, 20px);
     }
     .istatistik-kutu {
       background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(125, 211, 252, 0.4);
-      border-radius: 10px; padding: 10px 16px; min-width: 240px;
+      border-radius: 10px; padding: 10px 16px; min-width: min(240px, 100%);
     }
     .skor-form-satir {
       display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px;
@@ -165,7 +209,7 @@
     .skor-input {
       padding: 11px 16px; font-size: 18px; font-family: inherit;
       background: #0b1222; color: #ffffff;
-      border: 2px solid #38bdf8; border-radius: 10px; outline: none; min-width: 260px;
+      border: 2px solid #38bdf8; border-radius: 10px; outline: none; min-width: min(260px, 100%);
     }
     .skor-input:focus { border-color: #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.35); }
     .uyari-metni { font-size: 14px; color: #fde047; margin-top: 6px; line-height: 1.45; }
@@ -174,22 +218,22 @@
     #skorTablosuModal {
       position: fixed; inset: 0; background: rgba(5, 10, 24, 0.9);
       display: flex; align-items: center; justify-content: center;
-      z-index: 60; padding: 20px; backdrop-filter: blur(5px);
+      z-index: 60; padding: 16px; backdrop-filter: blur(5px);
     }
     .skor-kart {
-      width: 100%; max-width: 780px; max-height: 86vh;
+      width: 100%; max-width: 780px; max-height: 88vh;
       background: linear-gradient(180deg, #0f172a 0%, #090f1d 100%);
       border: 2px solid #38bdf8; border-radius: 18px;
-      padding: 22px 24px; display: flex; flex-direction: column;
+      padding: 20px; display: flex; flex-direction: column;
       box-shadow: 0 0 36px rgba(56, 189, 248, 0.35);
     }
     .skor-baslik-satir {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; gap: 10px;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
     }
-    .skor-baslik-satir h2 { font-size: 30px; color: #bae6fd; text-shadow: 0 2px 0 #0c4a6e; }
+    .skor-baslik-satir h2 { font-size: clamp(20px, 5vw, 30px); color: #bae6fd; text-shadow: 0 2px 0 #0c4a6e; }
     .skor-arama-satir { display: flex; gap: 10px; margin-bottom: 12px; }
-    #skorAramaInput { flex: 1; min-width: 0; font-size: 17px; padding: 10px 14px; }
+    #skorAramaInput { flex: 1; min-width: 0; font-size: 16px; padding: 10px 14px; }
     #skorModBilgi { font-size: 13px; color: #facc15; margin-bottom: 10px; text-align: left; }
     .skor-liste-sarici {
       overflow-y: auto; flex: 1; border: 1px solid rgba(56, 189, 248, 0.35);
@@ -211,6 +255,49 @@
       background: rgba(148, 163, 184, 0.16); border: 1px solid #64748b; color: #cbd5e1; font-size: 14px;
     }
     .son-butonlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+    /* Mobil ve Dar Ekran Uyumluluğu */
+    @media (max-width: 950px), (pointer: coarse) {
+      #mobilKontroller { display: flex; }
+      .sadece-mobil { display: inline-block; }
+      #hud { top: 8px; left: 8px; right: 8px; }
+      .hud-kutu { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+      #hud small { display: none; }
+      #kahveSatiri { display: none !important; }
+      .hud-butonlar {
+        top: 42px; right: 8px; bottom: auto; gap: 6px;
+      }
+      .kucuk-btn { padding: 6px 10px; font-size: 12px; }
+      #sesBtn { top: 12px; right: 12px; padding: 8px 12px; font-size: 14px; }
+      #gecButonu, #bossVideoGecBtn { bottom: 16px; right: 16px; padding: 8px 16px; font-size: 15px; }
+    }
+
+    @media (max-width: 640px) {
+      .skor-kart { padding: 14px; }
+      .skor-tablo { font-size: 14px; }
+      .skor-tablo th, .skor-tablo td { padding: 8px 6px; }
+      .rozet-gizemli, .rozet-normal { font-size: 12px; padding: 2px 6px; }
+      #oyunSonuSkorAlani { padding: 14px; }
+      .skor-input { width: 100%; font-size: 16px; }
+      .mobil-btn { width: 60px; height: 60px; font-size: 24px; }
+      .mobil-btn.zipla { width: 68px; height: 68px; font-size: 26px; }
+      .mobil-btn.yetenek { width: 52px; height: 52px; font-size: 20px; }
+    }
+
+    @media (max-height: 460px) {
+      .hud-kutu { padding: 4px 8px; font-size: 11px; }
+      .hud-butonlar { top: 34px; }
+      .kucuk-btn { padding: 4px 8px; font-size: 11px; }
+      #mobilKontroller { bottom: 8px; padding: 0 12px; }
+      .mobil-btn { width: 54px; height: 54px; font-size: 22px; }
+      .mobil-btn.zipla { width: 62px; height: 62px; font-size: 24px; }
+      .mobil-btn.yetenek { width: 48px; height: 48px; font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .buz-btn { transition: none; }
+      .buz-btn:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -264,8 +351,21 @@
     <canvas id="oyunCanvas"></canvas>
 
     <div class="hud-butonlar">
-      <button class="kucuk-btn" onclick="tamEkranYap()">[T] Tam Ekran</button>
-      <button class="kucuk-btn" onclick="menuyeDon()">Ana Menü</button>
+      <button class="kucuk-btn sadece-mobil" onclick="mobilYenile()">🔄 Yenile</button>
+      <button class="kucuk-btn" onclick="tamEkranYap()">Tam Ekran</button>
+      <button class="kucuk-btn" onclick="menuyeDon()">Menü</button>
+    </div>
+
+    <div id="mobilKontroller">
+      <div class="mobil-grup">
+        <button id="btnSol" class="mobil-btn" type="button" aria-label="Sola Git">◀</button>
+        <button id="btnSag" class="mobil-btn" type="button" aria-label="Sağa Git">▶</button>
+      </div>
+      <div class="mobil-grup">
+        <button id="btnKahve" class="mobil-btn yetenek gizli" type="button" aria-label="Kahve İç">☕</button>
+        <button id="btnParry" class="mobil-btn yetenek gizli" type="button" aria-label="Parry Yap">🛡️</button>
+        <button id="btnZipla" class="mobil-btn zipla" type="button" aria-label="Zıpla">▲</button>
+      </div>
     </div>
 
     <div id="haritaOverlay" class="gizli">
@@ -320,10 +420,10 @@
         <table class="skor-tablo">
           <thead>
             <tr>
-              <th style="width:76px;">Sıra</th>
+              <th style="width:66px;">Sıra</th>
               <th>Oyuncu</th>
-              <th style="width:120px;">Ölüm</th>
-              <th style="width:175px;">Gizemli Son</th>
+              <th style="width:90px;">Ölüm</th>
+              <th style="width:145px;">Gizemli Son</th>
             </tr>
           </thead>
           <tbody id="skorTabloGovde">
@@ -346,6 +446,10 @@
 
     girisMuzik.volume = 0.4;
     menuMuzik.volume = 0.4;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      arkaPlanVideo.pause();
+    }
 
     function girisMuzigiBaslat() {
       if (baslangicEkrani.classList.contains("gizli")) return;
@@ -407,7 +511,9 @@
         arkaPlanVideo.setAttribute("src", "video/arkaplan.mp4");
         arkaPlanVideo.load();
       }
-      arkaPlanVideo.play();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        arkaPlanVideo.play();
+      }
       menuMuzik.currentTime = 0;
       menuMuzik.play().catch(() => {});
     }

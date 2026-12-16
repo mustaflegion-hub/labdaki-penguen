@@ -3439,3 +3439,119 @@ window.menuyeDon = function () {
   menuMuzik.currentTime = 0;
   menuMuzik.play().catch(() => {});
 };
+// ==========================================
+// MOBİL DOKUNMATİK KONTROLLER VE EKRAN AYARI
+// ==========================================
+function mobilButonlariGuncelle() {
+  const btnParry = document.getElementById("btnParry");
+  const btnKahve = document.getElementById("btnKahve");
+
+  if (btnParry) {
+    if (kalkanAlindi) {
+      btnParry.classList.remove("gizli");
+      btnParry.classList.toggle("pasif", oyuncu.parryBekleme > 0 && oyuncu.parrySuresi <= 0);
+    } else {
+      btnParry.classList.add("gizli");
+    }
+  }
+
+  if (btnKahve) {
+    if (kahveAlindi) {
+      btnKahve.classList.remove("gizli");
+      btnKahve.classList.toggle("pasif", kahveHakki <= 0);
+    } else {
+      btnKahve.classList.add("gizli");
+    }
+  }
+}
+
+const _orijinalUiGuncelle = uiGuncelle;
+uiGuncelle = function () {
+  _orijinalUiGuncelle();
+  mobilButonlariGuncelle();
+};
+
+function mobilBasiliTusBagla(id, tusKodu) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+
+  const bas = (e) => {
+    e.preventDefault();
+    sesHazirla();
+    tuslar[tusKodu] = true;
+    btn.classList.add("basili");
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+
+  const birak = (e) => {
+    e.preventDefault();
+    tuslar[tusKodu] = false;
+    btn.classList.remove("basili");
+  };
+
+  btn.addEventListener("pointerdown", bas);
+  btn.addEventListener("pointerup", birak);
+  btn.addEventListener("pointercancel", birak);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+function mobilTekTikBagla(id, islem) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    sesHazirla();
+    btn.classList.add("basili");
+    islem();
+  });
+
+  const birak = () => btn.classList.remove("basili");
+  btn.addEventListener("pointerup", birak);
+  btn.addEventListener("pointercancel", birak);
+  btn.addEventListener("pointerleave", birak);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+mobilBasiliTusBagla("btnSol", "ArrowLeft");
+mobilBasiliTusBagla("btnSag", "ArrowRight");
+
+mobilTekTikBagla("btnZipla", () => {
+  ziplamaBasildi = true;
+});
+
+mobilTekTikBagla("btnParry", () => {
+  if (oyunAktif && !seviyeBitti && !videoOynuyor && kalkanAlindi && oyuncu.parrySuresi <= 0 && oyuncu.parryBekleme <= 0) {
+    oyuncu.parrySuresi = 60;
+    oyuncu.parryBekleme = 180;
+    sesEfekti("parry_ac");
+    uiGuncelle();
+  }
+});
+
+mobilTekTikBagla("btnKahve", () => {
+  if (oyunAktif && !seviyeBitti && !videoOynuyor && kahveHakki > 0 && oyuncu.can < oyuncu.maxCan) {
+    kahveHakki--;
+    oyuncu.can = oyuncu.maxCan;
+    iyilesEfektSuresi = 24;
+    sesEfekti("kahve_ic");
+    bildirimMetni = "☕ Kahve İçildi! Canlar Fullendi!";
+    bildirimSuresi = 120;
+    uiGuncelle();
+  }
+});
+
+window.mobilYenile = function () {
+  if (oyunAktif && !seviyeBitti && !videoOynuyor && (!finalBoss || finalBoss.durum !== "oluyor")) {
+    hasarAl(true);
+  }
+};
+
+window.addEventListener("orientationchange", () => {
+  setTimeout(boyutuAyarla, 150);
+});
+
+window.addEventListener("blur", () => {
+  tuslar["ArrowLeft"] = false;
+  tuslar["ArrowRight"] = false;
+});
