@@ -499,15 +499,15 @@ finalBossGuncelle = function () {
     if (son10SnEjderhaModu) {
       finalBoss.aktifSaldiri = "isin";
       if (mod === "normal") {
-        // Normal mod: 1 ışın kendini gösterir (1.5 sn), patladığı anda sıradaki gelir
+        // Normal mod: 1 ışın kendini gösterir (~0.9 sn), patladığı anda sıradaki gelir
         const uyaridaVar = ejderhalar.some(e => e.faz === "uyari");
         if (!uyaridaVar) {
           rastgeleEjderhaOlustur();
           const sonEj = ejderhalar[ejderhalar.length - 1];
           if (sonEj) {
-            sonEj.sayac = 90;
-            sonEj.maxSayac = 90;
-            sonEj.aktifSure = 18;
+            sonEj.sayac = 55;
+            sonEj.maxSayac = 55;
+            sonEj.aktifSure = 15;
           }
         }
       } else {
@@ -545,16 +545,17 @@ finalBossGuncelle = function () {
         }
 
         finalBoss.durum = "hazirlik";
-        finalBoss.durumSayac = p === 3 ? (mod === "zor" ? 18 : 26) : (p === 2 ? 26 : 36);
+        finalBoss.durumSayac = p === 3 ? (mod === "kolay" ? 26 : 18) : (p === 2 ? 26 : 36);
         sesEfekti("boss_saldiri");
       } else if (finalBoss.durum === "hazirlik" && finalBoss.durumSayac <= 0) {
         if (finalBoss.aktifSaldiri === "sarkit") {
-          const sW = p === 3 ? 98 : (p === 2 ? 82 : 64);
-          const sH = p === 3 ? 172 : (p === 2 ? 146 : 118);
-          const vy = p === 3 ? 9.8 : (p === 2 ? 8.4 : 6.6);
+          const sW = p === 3 ? (mod === "normal" ? 64 : 98) : (p === 2 ? 82 : 64);
+          const sH = p === 3 ? (mod === "normal" ? 118 : 172) : (p === 2 ? 146 : 118);
+          const vy = p === 3 ? (mod === "normal" ? 6.2 : 9.8) : (p === 2 ? 8.4 : 6.6);
+          const maxVy = (p === 3 && mod === "normal") ? 8.5 : 14.5;
           sarkitlar.push({
             x: Math.max(KARE + 10, Math.min(oyuncu.x + oyuncu.w / 2 - sW / 2, SANAL_W - KARE - sW - 10)),
-            y: KARE, w: sW, h: sH, vy, siyah: true, aktif: true
+            y: KARE, w: sW, h: sH, vy, maxVy, siyah: true, aktif: true
           });
           sesEfekti("sarkit_dus");
         } else if (finalBoss.aktifSaldiri === "dalga") {
@@ -590,7 +591,7 @@ finalBossGuncelle = function () {
         } else if (finalBoss.aktifSaldiri === "isin") {
           if (p === 3) {
             if (mod === "normal") {
-              isinOlustur(true, 42, 90, 18); // Tekli ışın, 1.5 sn uyarı
+              isinOlustur(true, 42, 55, 15); // Tekli ışın, hızlandırılmış (~0.9 sn uyarı)
             } else if (mod === "zor") {
               isinOlustur(true, 42, 22, 12);
               isinOlustur(true, 38, 28, 12);
@@ -602,11 +603,11 @@ finalBossGuncelle = function () {
         }
 
         finalBoss.durum = "saldiri_bitis";
-        finalBoss.durumSayac = p === 3 ? (mod === "zor" ? 16 : 22) : (p === 2 ? 22 : 32);
+        finalBoss.durumSayac = p === 3 ? (mod === "kolay" ? 22 : 16) : (p === 2 ? 22 : 32);
       } else if (finalBoss.durum === "saldiri_bitis" && finalBoss.durumSayac <= 0) {
         finalBoss.durum = "bekle";
         finalBoss.aktifSaldiri = null;
-        const p3Ekstra = mod === "zor" ? 0 : 30; // +0.5 saniye bekleme
+        const p3Ekstra = mod === "kolay" ? 30 : 0;
         finalBoss.durumSayac = p === 3
           ? (24 + p3Ekstra + Math.floor(Math.random() * 15))
           : (p === 2 ? (62 + Math.floor(Math.random() * 28)) : (130 + Math.floor(Math.random() * 40)));
@@ -617,7 +618,7 @@ finalBossGuncelle = function () {
     finalBoss.parlamaSayac++;
     if (finalBoss.yorgunSayac <= 0) {
       finalBoss.durum = "bekle";
-      finalBoss.durumSayac = p === 3 ? (mod === "zor" ? 28 : 58) : (p === 2 ? 55 : 75);
+      finalBoss.durumSayac = p === 3 ? (mod === "kolay" ? 58 : 28) : (p === 2 ? 55 : 75);
       finalBoss.phaseSuresi = 1200;
       finalBoss.son10Uyarildi = false;
       bildirimMetni = "⚠️ Boss toparlandı! Tekrar yorulmasını bekle!";
@@ -684,7 +685,7 @@ finalBossGuncelle = function () {
         } else {
           finalBoss.phaseSuresi = phaseDegisti ? 2700 : 1800;
           finalBoss.phaseMaxSure = finalBoss.phaseSuresi;
-          finalBoss.durumSayac = mod === "zor" ? 50 : 80;
+          finalBoss.durumSayac = mod === "kolay" ? 80 : 50;
           finalBoss.ziplaBekleme = 80;
           if (phaseDegisti) seviyeMuzigiCal("audio/muzik_boss3.mp3");
           bildirimMetni = phaseDegisti
@@ -864,7 +865,7 @@ guncelle = function () {
   for (let s of sarkitlar) {
     if (!s.aktif) continue;
     s.y += s.vy;
-    const maxHiz = s.siyah ? 14.5 : (s.maxVy || 10.5);
+    const maxHiz = s.maxVy || (s.siyah ? 14.5 : 10.5);
     if (s.vy < maxHiz) s.vy += (s.ivme || 0.16);
 
     if (carpisma(oyuncu, s)) {

@@ -2,7 +2,7 @@
 // FIREBASE AYARLARI (Gerçek Firebase bilgilerini buraya koy)
 // =========================================================
 // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
+
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -15,9 +15,6 @@ const firebaseConfig = {
   messagingSenderId: "501116607947",
   appId: "1:501116607947:web:fd636d720b9ceb41b76a4e"
 };
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
 let db = null;
 let firebaseAktif = false;
 
