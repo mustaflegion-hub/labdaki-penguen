@@ -1,15 +1,23 @@
 // =========================================================
-// FIREBASE AYARLARI (Adım 3'te Firebase'den alıp buraya yapıştır)
+// FIREBASE AYARLARI (Gerçek Firebase bilgilerini buraya koy)
 // =========================================================
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "BURAYA_API_KEY",
-  authDomain: "BURAYA_AUTH_DOMAIN",
-  projectId: "BURAYA_PROJECT_ID",
-  storageBucket: "BURAYA_STORAGE_BUCKET",
-  messagingSenderId: "BURAYA_SENDER_ID",
-  appId: "BURAYA_APP_ID"
+  apiKey: "AIzaSyAsSFY9Y0WCaIOd0k8yBsR3LJzicATJUd4",
+  authDomain: "penguen-oyun.firebaseapp.com",
+  projectId: "penguen-oyun",
+  storageBucket: "penguen-oyun.firebasestorage.app",
+  messagingSenderId: "501116607947",
+  appId: "1:501116607947:web:fd636d720b9ceb41b76a4e"
 };
 
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 let db = null;
 let firebaseAktif = false;
 
@@ -25,9 +33,11 @@ try {
 
 const YEREL_SKOR_ANAHTAR = "labdaki_penguen_skorlar_v1";
 let tumSkorlar = [];
+let aktifSkorZorluk = "zor";
 let sonOyunBittiMi = false;
 let aktifSonOlum = 0;
 let aktifGizemliSon = false;
+let aktifSonZorluk = "zor";
 let buOyunKaydedildi = false;
 
 // +18 ve Argo İsim Filtresi
@@ -116,12 +126,26 @@ function yerelSkorlariOku() {
 
 function skorlariSirala(liste) {
   return liste.slice().sort((a, b) => {
-    if (a.olum !== b.olum) return a.olum - b.olum; // En az ölüm en üstte
+    if (a.olum !== b.olum) return a.olum - b.olum;
     return (a.tarihMs || 0) - (b.tarihMs || 0);
   });
 }
 
-// game.js'teki seviyeSonuGoster fonksiyonunu genişlet (oyun bittiğinde istatistik + skor alanını açar)
+function zorlukGosterim(mod) {
+  if (mod === "kolay") return { ad: "KOLAY", renk: "#4ade80" };
+  if (mod === "normal") return { ad: "NORMAL", renk: "#facc15" };
+  return { ad: "ZOR", renk: "#f87171" };
+}
+
+function sekmeGorunumGuncelle() {
+  const harita = { kolay: "tabKolay", normal: "tabNormal", zor: "tabZor" };
+  Object.keys(harita).forEach((m) => {
+    const btn = document.getElementById(harita[m]);
+    if (btn) btn.classList.toggle("aktif", m === aktifSkorZorluk);
+  });
+}
+
+// Oyun bittiğinde zorluk + istatistik + skor kayıt alanını aç
 const _orijinalSeviyeSonuGoster = window.seviyeSonuGoster;
 window.seviyeSonuGoster = function (ozelBaslik = null, ozelMesaj = null, sonrakiGizle = false) {
   _orijinalSeviyeSonuGoster(ozelBaslik, ozelMesaj, sonrakiGizle);
@@ -133,7 +157,15 @@ window.seviyeSonuGoster = function (ozelBaslik = null, ozelMesaj = null, sonraki
   if (sonOyunBittiMi) {
     aktifSonOlum = typeof olumSayisi !== "undefined" ? olumSayisi : 0;
     aktifGizemliSon = typeof gizemliTasAlindi !== "undefined" ? Boolean(gizemliTasAlindi) : false;
+    aktifSonZorluk = window.seciliZorluk || "zor";
     buOyunKaydedildi = false;
+
+    const zBilgi = zorlukGosterim(aktifSonZorluk);
+    const zEl = document.getElementById("sonZorlukDurum");
+    if (zEl) {
+      zEl.innerText = zBilgi.ad;
+      zEl.style.color = zBilgi.renk;
+    }
 
     document.getElementById("sonOlumSayisi").innerText = aktifSonOlum;
     const gizemliEl = document.getElementById("sonGizemliDurum");
@@ -164,7 +196,7 @@ window.seviyeSonuGoster = function (ozelBaslik = null, ozelMesaj = null, sonraki
 
 window.tekrarOynaTiklandi = function () {
   if (sonOyunBittiMi) {
-    oyunuBaslat();
+    oyunuBaslat(window.seciliZorluk || "zor");
   } else {
     seviyeyiYukle(mevcutSeviye, false, false);
   }
@@ -192,6 +224,9 @@ window.skoruKaydet = async function () {
     return;
   }
 
+  const zorluk = aktifSonZorluk || window.seciliZorluk || "zor";
+  const docId = `${zorluk}_${anahtar}`;
+
   btn.disabled = true;
   durum.style.color = "#7dd3fc";
   durum.innerText = "⏳ Kontrol ediliyor ve kaydediliyor...";
@@ -199,6 +234,7 @@ window.skoruKaydet = async function () {
   const kayit = {
     isim: temizIsim,
     anahtar: anahtar,
+    zorluk: zorluk,
     olum: aktifSonOlum,
     gizemliSon: aktifGizemliSon,
     tarihMs: Date.now()
@@ -206,7 +242,7 @@ window.skoruKaydet = async function () {
 
   try {
     if (firebaseAktif && db) {
-      const ref = db.collection("skorlar").doc(anahtar);
+      const ref = db.collection("skorlar").doc(docId);
       await db.runTransaction(async (tx) => {
         const mevcut = await tx.get(ref);
         if (mevcut.exists) {
@@ -216,7 +252,7 @@ window.skoruKaydet = async function () {
       });
     } else {
       const mevcutlar = yerelSkorlariOku();
-      if (mevcutlar.some((s) => s.anahtar === anahtar)) {
+      if (mevcutlar.some((s) => (s.zorluk || "zor") === zorluk && s.anahtar === anahtar)) {
         throw new Error("ISIM_ALINMIS");
       }
       mevcutlar.push(kayit);
@@ -227,12 +263,12 @@ window.skoruKaydet = async function () {
     input.disabled = true;
     btn.innerText = "KAYDEDİLDİ ✅";
     durum.style.color = "#4ade80";
-    durum.innerText = `✅ Tebrikler "${temizIsim}"! Skorun tabloya eklendi.`;
+    durum.innerText = `✅ Tebrikler "${temizIsim}"! Skorun ${zorlukGosterim(zorluk).ad} tablosuna eklendi.`;
   } catch (err) {
     btn.disabled = false;
     durum.style.color = "#f87171";
     if (err.message === "ISIM_ALINMIS") {
-      durum.innerText = `⚠️ "${temizIsim}" ismi daha önce alınmış! Başka bir isim dene.`;
+      durum.innerText = `⚠️ "${temizIsim}" ismi bu modda daha önce alınmış! Başka bir isim dene.`;
     } else {
       console.error("Skor kayıt hatası:", err);
       durum.innerText = "❌ Kayıt sırasında bağlantı hatası oluştu. Firebase kurallarını kontrol et.";
@@ -240,7 +276,20 @@ window.skoruKaydet = async function () {
   }
 };
 
-window.skorTablosuAc = function () {
+window.skorZorlukSec = function (mod) {
+  if (mod !== "kolay" && mod !== "normal" && mod !== "zor") return;
+  aktifSkorZorluk = mod;
+  sekmeGorunumGuncelle();
+  skorTablosuFiltrele();
+};
+
+window.skorTablosuAc = function (mod = null) {
+  if (mod === "kolay" || mod === "normal" || mod === "zor") {
+    aktifSkorZorluk = mod;
+  } else if (sonOyunBittiMi) {
+    aktifSkorZorluk = aktifSonZorluk || "zor";
+  }
+  sekmeGorunumGuncelle();
   document.getElementById("skorTablosuModal").classList.remove("gizli");
   document.getElementById("skorAramaInput").value = "";
   skorTablosuYukle();
@@ -258,18 +307,24 @@ window.skorTablosuYukle = async function () {
   if (!firebaseAktif) {
     modBilgi.innerText = "ℹ️ Firebase ayarları henüz girilmediği için yerel test kayıtları gösteriliyor.";
     modBilgi.classList.remove("gizli");
-    tumSkorlar = skorlariSirala(yerelSkorlariOku());
-    skorTablosuCiz(tumSkorlar);
+    tumSkorlar = skorlariSirala(
+      yerelSkorlariOku().map((s) => Object.assign({}, s, { zorluk: s.zorluk || "zor" }))
+    );
+    skorTablosuFiltrele();
     return;
   }
 
   modBilgi.classList.add("gizli");
   try {
-    const snap = await db.collection("skorlar").orderBy("olum", "asc").limit(200).get();
+    const snap = await db.collection("skorlar").orderBy("olum", "asc").limit(300).get();
     const liste = [];
-    snap.forEach((doc) => liste.push(doc.data()));
+    snap.forEach((doc) => {
+      const veri = doc.data();
+      veri.zorluk = veri.zorluk || "zor";
+      liste.push(veri);
+    });
     tumSkorlar = skorlariSirala(liste);
-    skorTablosuCiz(tumSkorlar);
+    skorTablosuFiltrele();
   } catch (err) {
     console.error("Skor tablosu yükleme hatası:", err);
     govde.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:#f87171;">❌ Skor tablosu yüklenemedi. Firebase ayarlarını kontrol et.</td></tr>';
@@ -277,28 +332,33 @@ window.skorTablosuYukle = async function () {
 };
 
 window.skorTablosuFiltrele = function () {
+  const modaGore = tumSkorlar.filter((s) => (s.zorluk || "zor") === aktifSkorZorluk);
   const aranan = metniNormalizeEt(document.getElementById("skorAramaInput").value.trim());
   if (!aranan) {
-    skorTablosuCiz(tumSkorlar);
+    skorTablosuCiz(modaGore, modaGore, false);
     return;
   }
-  const filtrelenmis = tumSkorlar.filter((s) =>
+  const filtrelenmis = modaGore.filter((s) =>
     metniNormalizeEt(s.isim || "").includes(aranan)
   );
-  skorTablosuCiz(filtrelenmis, true);
+  skorTablosuCiz(filtrelenmis, modaGore, true);
 };
 
-function skorTablosuCiz(liste, aramaliMi = false) {
+function skorTablosuCiz(liste, modListesi, aramaliMi = false) {
   const govde = document.getElementById("skorTabloGovde");
+  const modAd = zorlukGosterim(aktifSkorZorluk).ad;
+
   if (!liste || liste.length === 0) {
     govde.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:26px; color:#94a3b8;">${
-      aramaliMi ? "🔍 Aranan isimle eşleşen oyuncu bulunamadı." : "Henüz skor kaydedilmemiş. İlk bitiren sen ol!"
+      aramaliMi
+        ? "🔍 Aranan isimle eşleşen oyuncu bulunamadı."
+        : `${modAd} modunda henüz skor kaydedilmemiş. İlk bitiren sen ol!`
     }</td></tr>`;
     return;
   }
 
   govde.innerHTML = liste.map((s) => {
-    const gercekSira = tumSkorlar.indexOf(s) + 1;
+    const gercekSira = modListesi.indexOf(s) + 1;
     const madalya = gercekSira === 1 ? "🥇" : (gercekSira === 2 ? "🥈" : (gercekSira === 3 ? "🥉" : `#${gercekSira}`));
     const gizemliHtml = s.gizemliSon
       ? '<span class="rozet-gizemli">💎 Yapıldı</span>'
@@ -313,7 +373,6 @@ function skorTablosuCiz(liste, aramaliMi = false) {
   }).join("");
 }
 
-// Input kutularına yazı yazarken oyun tuşlarının (T, R, F, E, Space) tetiklenmesini engelle
 ["oyuncuIsimInput", "skorAramaInput"].forEach((id) => {
   const el = document.getElementById(id);
   if (el) {
@@ -326,8 +385,6 @@ function skorTablosuCiz(liste, aramaliMi = false) {
   }
 });
 
-// ESC tuşuyla skor tablosunu kapat
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") skorTablosuKapat();
 });
-

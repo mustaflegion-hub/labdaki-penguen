@@ -79,6 +79,34 @@
       box-shadow: 0 5px 0 #0f172a, 0 8px 18px rgba(0, 0, 0, 0.45);
     }
 
+    /* Zorluk Seçim Ekranı */
+    .zorluk-kartlar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+      max-width: 920px; padding: 0 16px; margin-bottom: 18px;
+    }
+    .zorluk-kart {
+      width: min(270px, 86vw);
+      background: rgba(15, 23, 42, 0.86);
+      border: 2px solid rgba(125, 211, 252, 0.55);
+      border-radius: 16px; padding: 18px 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .zorluk-kart:hover { transform: translateY(-4px); }
+    .zorluk-kart.kolay { border-color: #4ade80; }
+    .zorluk-kart.normal { border-color: #facc15; }
+    .zorluk-kart.zor { border-color: #f87171; }
+    .zorluk-kart h3 { font-size: 24px; margin-bottom: 8px; }
+    .zorluk-kart.kolay h3 { color: #4ade80; }
+    .zorluk-kart.normal h3 { color: #facc15; }
+    .zorluk-kart.zor h3 { color: #f87171; }
+    .zorluk-kart p {
+      font-size: 14px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; flex: 1;
+    }
+    .zorluk-kart .buz-btn { min-width: 100%; margin: 0; padding: 10px 16px; font-size: 18px; }
+
     #gecButonu, #bossVideoGecBtn {
       position: absolute; bottom: 30px; right: 30px; padding: 10px 22px; font-size: 17px;
       font-weight: 700; font-family: inherit; cursor: pointer;
@@ -104,6 +132,11 @@
       background: rgba(15, 23, 42, 0.75); border: 2px solid rgba(125, 211, 252, 0.7);
       border-radius: 10px; padding: 10px 16px; font-size: 18px;
       text-shadow: 1px 1px 0 #000; backdrop-filter: blur(4px);
+    }
+    .zorluk-etiket {
+      display: inline-block; padding: 2px 8px; margin-left: 6px;
+      border-radius: 6px; font-size: 13px; vertical-align: middle;
+      border: 1px solid currentColor;
     }
     .hud-butonlar {
       position: fixed; bottom: 16px; right: 20px; display: flex; gap: 10px; z-index: 33;
@@ -133,12 +166,12 @@
       pointer-events: auto;
     }
     .mobil-btn {
-       width: 82px; height: 82px; font-size: 32px;
+      width: 82px; height: 82px;
       border-radius: 50%;
       border: 2px solid rgba(186, 230, 253, 0.85);
       background: rgba(15, 23, 42, 0.62);
       color: #e0f2fe;
-      font-family: inherit; font-size: 26px; font-weight: 700;
+      font-family: inherit; font-size: 32px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       backdrop-filter: blur(4px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
@@ -150,7 +183,7 @@
       border-color: #38bdf8; background: rgba(14, 165, 233, 0.45);
     }
     .mobil-btn.yetenek {
-      wwidth: 70px; height: 70px; font-size: 26px;
+      width: 70px; height: 70px; font-size: 26px;
       border-color: #fde047; background: rgba(30, 41, 59, 0.72);
     }
     .mobil-btn.basili {
@@ -189,19 +222,19 @@
     }
 
     #oyunSonuSkorAlani {
-      width: 100%; max-width: 630px;
+      width: 100%; max-width: 680px;
       background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8;
       border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
       box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
     }
     .son-istatistik-satir {
-      display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px;
+      display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px;
       margin-bottom: 14px; padding-bottom: 12px;
-      border-bottom: 1px solid rgba(125, 211, 252, 0.25); font-size: clamp(15px, 3.6vw, 20px);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25); font-size: clamp(14px, 3.3vw, 18px);
     }
     .istatistik-kutu {
       background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(125, 211, 252, 0.4);
-      border-radius: 10px; padding: 10px 16px; min-width: min(240px, 100%);
+      border-radius: 10px; padding: 9px 14px; min-width: min(190px, 100%);
     }
     .skor-form-satir {
       display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px;
@@ -229,9 +262,33 @@
     }
     .skor-baslik-satir {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px; gap: 10px; flex-wrap: wrap;
     }
     .skor-baslik-satir h2 { font-size: clamp(20px, 5vw, 30px); color: #bae6fd; text-shadow: 0 2px 0 #0c4a6e; }
+
+    /* Skor Tablosu 3 Zorluk Sekmesi */
+    .skor-sekmeler {
+      display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .skor-sekme-btn {
+      flex: 1; min-width: 110px; padding: 9px 12px;
+      font-family: inherit; font-size: 16px; font-weight: 700;
+      border-radius: 10px; cursor: pointer;
+      background: rgba(30, 41, 59, 0.85); color: #cbd5e1;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      transition: all 0.14s ease;
+    }
+    .skor-sekme-btn:hover { filter: brightness(1.15); }
+    .skor-sekme-btn.kolay.aktif {
+      background: rgba(34, 197, 94, 0.22); color: #86efac; border-color: #4ade80;
+    }
+    .skor-sekme-btn.normal.aktif {
+      background: rgba(234, 179, 8, 0.22); color: #fde047; border-color: #facc15;
+    }
+    .skor-sekme-btn.zor.aktif {
+      background: rgba(239, 68, 68, 0.24); color: #fca5a5; border-color: #f87171;
+    }
+
     .skor-arama-satir { display: flex; gap: 10px; margin-bottom: 12px; }
     #skorAramaInput { flex: 1; min-width: 0; font-size: 16px; padding: 10px 14px; }
     #skorModBilgi { font-size: 13px; color: #facc15; margin-bottom: 10px; text-align: left; }
@@ -264,24 +321,26 @@
       .hud-kutu { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
       #hud small { display: none; }
       #kahveSatiri { display: none !important; }
-      .hud-butonlar {
-        top: 42px; right: 8px; bottom: auto; gap: 6px;
-      }
+      .hud-butonlar { top: 42px; right: 8px; bottom: auto; gap: 6px; }
       .kucuk-btn { padding: 6px 10px; font-size: 12px; }
       #sesBtn { top: 12px; right: 12px; padding: 8px 12px; font-size: 14px; }
       #gecButonu, #bossVideoGecBtn { bottom: 16px; right: 16px; padding: 8px 16px; font-size: 15px; }
+      #zorlukEkrani { justify-content: flex-start; padding-top: 24px; overflow-y: auto; padding-bottom: 24px; }
+      .zorluk-kart { padding: 12px 14px; }
+      .zorluk-kart p { font-size: 13px; margin-bottom: 10px; }
     }
 
     @media (max-width: 640px) {
       .skor-kart { padding: 14px; }
       .skor-tablo { font-size: 14px; }
       .skor-tablo th, .skor-tablo td { padding: 8px 6px; }
+      .skor-sekme-btn { font-size: 14px; padding: 8px 6px; min-width: 85px; }
       .rozet-gizemli, .rozet-normal { font-size: 12px; padding: 2px 6px; }
       #oyunSonuSkorAlani { padding: 14px; }
       .skor-input { width: 100%; font-size: 16px; }
-    .mobil-btn { width: 76px; height: 76px; font-size: 30px; }
-  .mobil-btn.zipla { width: 88px; height: 88px; font-size: 32px; }
-  .mobil-btn.yetenek { width: 64px; height: 64px; font-size: 24px; }
+      .mobil-btn { width: 76px; height: 76px; font-size: 30px; }
+      .mobil-btn.zipla { width: 88px; height: 88px; font-size: 32px; }
+      .mobil-btn.yetenek { width: 64px; height: 64px; font-size: 24px; }
     }
 
     @media (max-height: 460px) {
@@ -290,21 +349,21 @@
       .kucuk-btn { padding: 4px 8px; font-size: 11px; }
       #mobilKontroller { bottom: 8px; padding: 0 12px; }
       .mobil-btn { width: 68px; height: 68px; font-size: 28px; }
-  .mobil-btn.zipla { width: 78px; height: 78px; font-size: 30px; }
-  .mobil-btn.yetenek { width: 58px; height: 58px; font-size: 22px; }
+      .mobil-btn.zipla { width: 78px; height: 78px; font-size: 30px; }
+      .mobil-btn.yetenek { width: 58px; height: 58px; font-size: 22px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .buz-btn { transition: none; }
-      .buz-btn:hover { transform: none; }
+      .buz-btn, .zorluk-kart { transition: none; }
+      .buz-btn:hover, .zorluk-kart:hover { transform: none; }
     }
   </style>
 </head>
 <body>
 
   <video id="arkaPlanVideo" src="video/giris_arkaplan.mp4" autoplay loop muted playsinline></video>
-  <audio id="girisMuzik" src="audio/giris_muzik.mp3" loop preload="auto"></audio>
-  <audio id="menuMuzik" src="audio/menu_muzik.mp3" loop preload="auto"></audio>
+  <audio id="girisMuzik" src="audio/giris_muzik.mp3" loop preload="none"></audio>
+  <audio id="menuMuzik" src="audio/menu_muzik.mp3" loop preload="none"></audio>
 
   <div id="baslangicEkrani" class="ekran">
     <button id="sesBtn" onclick="girisSesiAcKapat(event)">🔇 Sesi Aç</button>
@@ -325,9 +384,31 @@
 
   <div id="anaMenu" class="ekran gizli">
     <h1>LABDAKİ PENGUENİN MACERASI</h1>
-    <button class="buz-btn" onclick="oyunuBaslat()">OYNA</button>
+    <button class="buz-btn" onclick="zorlukSeciminiAc()">OYNA</button>
     <button class="buz-btn ikincil" onclick="skorTablosuAc()">🏆 SKOR TABLOSU</button>
     <button class="buz-btn ikincil" onclick="introyuTekrarIzle()">Hikayeyi Tekrar İzle</button>
+  </div>
+
+  <div id="zorlukEkrani" class="ekran gizli">
+    <h1>ZORLUK MODU SEÇ</h1>
+    <div class="zorluk-kartlar">
+      <div class="zorluk-kart kolay">
+        <h3>🟢 KOLAY</h3>
+        <p>Rahat ve geniş parkurlar, daha yavaş duvar ve sarkıtlar. Final Boss tüm aşamalarda 1 vurur; 3. aşamada ışın ve şok dalgası yok.</p>
+        <button class="buz-btn" onclick="oyunuBaslat('kolay')">KOLAY BAŞLA</button>
+      </div>
+      <div class="zorluk-kart normal">
+        <h3>🟡 NORMAL</h3>
+        <p>Dengeli parkur, tekli ve yavaş ışınlar, biraz daha yavaş duvarlar. Final Boss tüm aşamalarda 1 hasar vurur.</p>
+        <button class="buz-btn" onclick="oyunuBaslat('normal')">NORMAL BAŞLA</button>
+      </div>
+      <div class="zorluk-kart zor">
+        <h3>🔴 ZOR</h3>
+        <p>Orijinal parkur ve tam güçte Final Boss mücadelesi! Gerçek meydan okumayı isteyenler için.</p>
+        <button class="buz-btn" onclick="oyunuBaslat('zor')">ZOR BAŞLA</button>
+      </div>
+    </div>
+    <button class="buz-btn ikincil" onclick="zorlukSeciminiKapat()">⬅ Geri Dön</button>
   </div>
 
   <div id="oyunEkrani" class="ekran gizli">
@@ -339,7 +420,10 @@
         <div>Ölüm: <span id="olumGostergesi">0</span> | Eşyalar: <span id="esyaGostergesi">Yok</span></div>
       </div>
       <div class="hud-kutu" style="text-align:right;">
-        <div id="seviyeAdi">BÖLÜM 1</div>
+        <div>
+          <span id="seviyeAdi">BÖLÜM 1</span>
+          <span id="zorlukGostergesi" class="zorluk-etiket">ZOR</span>
+        </div>
         <small>[A-D] Yürü | [SPACE] Zıpla | [F] Parry | [E] Kahve | [R] Yenile</small>
       </div>
     </div>
@@ -380,7 +464,8 @@
 
       <div id="oyunSonuSkorAlani" class="gizli">
         <div class="son-istatistik-satir">
-          <div class="istatistik-kutu">💀 Toplam Ölüm: <strong id="sonOlumSayisi" style="color:#f87171;">0</strong></div>
+          <div class="istatistik-kutu">🎯 Mod: <strong id="sonZorlukDurum">ZOR</strong></div>
+          <div class="istatistik-kutu">💀 Ölüm: <strong id="sonOlumSayisi" style="color:#f87171;">0</strong></div>
           <div class="istatistik-kutu">💎 Gizemli Son: <strong id="sonGizemliDurum">YAPILMADI ❌</strong></div>
         </div>
         <div style="font-size:18px; color:#e0f2fe;">🏆 Skor Tablosuna Adını Yazdır</div>
@@ -412,6 +497,11 @@
           <button class="kucuk-btn" style="border-color:#f87171; color:#fecaca;" onclick="skorTablosuKapat()">Kapat ✖</button>
         </div>
       </div>
+      <div class="skor-sekmeler">
+        <button id="tabKolay" class="skor-sekme-btn kolay" onclick="skorZorlukSec('kolay')">🟢 Kolay Mod</button>
+        <button id="tabNormal" class="skor-sekme-btn normal" onclick="skorZorlukSec('normal')">🟡 Normal Mod</button>
+        <button id="tabZor" class="skor-sekme-btn zor aktif" onclick="skorZorlukSec('zor')">🔴 Zor Mod</button>
+      </div>
       <div class="skor-arama-satir">
         <input type="text" id="skorAramaInput" class="skor-input" placeholder="🔍 Skor tablosunda isim ara..." oninput="skorTablosuFiltrele()">
       </div>
@@ -439,6 +529,7 @@
     const baslangicEkrani = document.getElementById("baslangicEkrani");
     const videoEkrani = document.getElementById("videoEkrani");
     const anaMenu = document.getElementById("anaMenu");
+    const zorlukEkrani = document.getElementById("zorlukEkrani");
     const videoPlayer = document.getElementById("introVideo");
     const girisMuzik = document.getElementById("girisMuzik");
     const menuMuzik = document.getElementById("menuMuzik");
@@ -506,6 +597,7 @@
     function introyuBitir() {
       videoPlayer.pause();
       videoEkrani.classList.add("gizli");
+      zorlukEkrani.classList.add("gizli");
       anaMenu.classList.remove("gizli");
       if (arkaPlanVideo.getAttribute("src") !== "video/arkaplan.mp4") {
         arkaPlanVideo.setAttribute("src", "video/arkaplan.mp4");
@@ -520,7 +612,18 @@
 
     function introyuTekrarIzle() {
       anaMenu.classList.add("gizli");
+      zorlukEkrani.classList.add("gizli");
       videolariBaslat();
+    }
+
+    function zorlukSeciminiAc() {
+      anaMenu.classList.add("gizli");
+      zorlukEkrani.classList.remove("gizli");
+    }
+
+    function zorlukSeciminiKapat() {
+      zorlukEkrani.classList.add("gizli");
+      anaMenu.classList.remove("gizli");
     }
   </script>
 
@@ -528,6 +631,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="levels.js"></script>
   <script src="game.js"></script>
+  <script src="zorluk.js"></script>
   <script src="leaderboard.js"></script>
+    <script src="duraklat.js"></script>
 </body>
 </html>
