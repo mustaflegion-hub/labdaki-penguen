@@ -532,7 +532,7 @@ function boslukKirp(img) {
 }
 
 function resimYukle(isim, kirp = true) {
-  const uzantilar = ["png", "jpg", "jpeg", "webp", "PNG", "JPG"];
+  const uzantilar = ["png", "jpg"];
   let idx = 0;
   const img = new Image();
   img.onload = () => {
@@ -547,21 +547,26 @@ function resimYukle(isim, kirp = true) {
   img.src = `img/${isim}.${uzantilar[0]}`;
 }
 
-[
-  "penguen_dur", "penguen_yuru1", "penguen_yuru2", "penguen_zipla",
-  "penguen_ayakkabi_dur", "penguen_ayakkabi_yuru1", "penguen_ayakkabi_yuru2", "penguen_ayakkabi_zipla",
-  "penguen_kalkan_dur", "penguen_kalkan_yuru1", "penguen_kalkan_yuru2", "penguen_kalkan_zipla",
-  "penguen_migfer_dur", "penguen_migfer_yuru1", "penguen_migfer_yuru2", "penguen_migfer_zipla",
-  "penguen_kilic_dur", "penguen_kilic_yuru1", "penguen_kilic_yuru2", "penguen_kilic_zipla",
-  "penguen_parry",
-  "rakip1_dur", "rakip1_yuru1", "rakip1_yuru2",
-  "boss3_dur", "boss3_yuru1", "boss3_yuru2", "boss3_at",
-  "boss_final_dur", "boss_final_yukari", "boss_final_yer", "boss_final_one", "boss_final_yorul",
-  "boss_final_p3_dur", "boss_final_p3_yukari", "boss_final_p3_yer", "boss_final_p3_one", "boss_final_p3_zipla",
-  "kartopu", "sarkit", "siyah_sarkit", "kar_dalgasi", "buyuk_kartopu", "isin_topu",
-  "ayakkabi", "kalkan", "harita", "migfer", "gizemli_tas", "kilic", "kahve"
-].forEach(ad => resimYukle(ad, true));
-["bg1", "bg2", "bg3", "bg4", "bg_boss", "bg5", "boss_bg"].forEach(ad => resimYukle(ad, false));
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    [
+      "penguen_dur", "penguen_yuru1", "penguen_yuru2", "penguen_zipla",
+      "penguen_ayakkabi_dur", "penguen_ayakkabi_yuru1", "penguen_ayakkabi_yuru2", "penguen_ayakkabi_zipla",
+      "penguen_kalkan_dur", "penguen_kalkan_yuru1", "penguen_kalkan_yuru2", "penguen_kalkan_zipla",
+      "penguen_migfer_dur", "penguen_migfer_yuru1", "penguen_migfer_yuru2", "penguen_migfer_zipla",
+      "penguen_kilic_dur", "penguen_kilic_yuru1", "penguen_kilic_yuru2", "penguen_kilic_zipla",
+      "penguen_parry",
+      "rakip1_dur", "rakip1_yuru1", "rakip1_yuru2",
+      "boss3_dur", "boss3_yuru1", "boss3_yuru2", "boss3_at",
+      "boss_final_dur", "boss_final_yukari", "boss_final_yer", "boss_final_one",
+      "boss_final_p3_dur", "boss_final_p3_yukari", "boss_final_p3_yer", "boss_final_p3_one", "boss_final_p3_zipla",
+      "sarkit", "ayakkabi", "kalkan", "harita", "migfer", "gizemli_tas", "kilic", "kahve"
+    ].forEach(ad => resimYukle(ad, true));
+    ["bg1", "bg2", "bg3", "bg4"].forEach(ad => resimYukle(ad, false));
+  }, 600);
+});
+
+
 
 function resimHazir(isim) {
   const r = resimler[isim];
@@ -3405,6 +3410,9 @@ function oyunDongusu(simdi) {
 }
 
 window.oyunuBaslat = function () {
+    if (window.matchMedia("(pointer: coarse)").matches && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
   sesHazirla();
   girisMuzik.pause();
   girisMuzik.currentTime = 0;
@@ -3596,3 +3604,4 @@ window.addEventListener("blur", () => {
   tuslar["ArrowLeft"] = false;
   tuslar["ArrowRight"] = false;
 });
+document.addEventListener("fullscreenchange", () => setTimeout(boyutuAyarla, 100));

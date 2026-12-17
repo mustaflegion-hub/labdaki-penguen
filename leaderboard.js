@@ -37,31 +37,11 @@ let aktifGizemliSon = false;
 let aktifSonZorluk = "zor";
 let buOyunKaydedildi = false;
 
-// +18 ve Argo İsim Filtresi
-const PARCA_YASAKLI = [
-  "porno", "porn", "sex", "seks", "siki", "sike", "sikt", "siker", "sikim", "sikis",
-  "yarrak", "yarak", "orospu", "kahpe", "fahise", "pezevenk", "piclik", "gavat",
-  "amcik", "amcuk", "gotveren", "gotten", "gotluk", "ibne", "pusht", "pust",
-  "dalyarak", "tasak", "tassak", "sakso", "vajina", "penis", "dildo", "masturb",
-  "bosal", "azgin", "escort", "eskort", "hentai", "nsfw", "xxx", "kaltak",
-  "kerhane", "surtuk", "yavsak", "serefsiz", "haysiyetsiz", "amkodum", "amkoyim",
-  "fuck", "bitch", "dick", "cock", "pussy", "whore", "slut", "cunt", "boobs",
-  "nude", "anal", "milf", "bdsm", "fap", "cumshot", "blowjob", "handjob"
-];
-
-const TAM_YASAKLI = [
-  "am", "amk", "aq", "amq", "oc", "pic", "sik", "got", "mk", "mq",
-  "sg", "skm", "31", "69", "cum", "ass", "tit", "tits", "fuk", "fck", "18+", "+18"
-];
-
 function metniNormalizeEt(metin) {
   return metin
     .toLocaleLowerCase("tr-TR")
     .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
-    .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
-    .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
-    .replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t")
-    .replace(/@/g, "a").replace(/\$/g, "s");
+    .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
 }
 
 function isimUygunMu(hamIsim) {
@@ -72,32 +52,6 @@ function isimUygunMu(hamIsim) {
   if (!/^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9 _-]+$/.test(isim)) {
     return { uygun: false, mesaj: "❌ Sadece harf, sayı, boşluk, _ ve - kullanabilirsin." };
   }
-
-  const hamKucuk = isim.toLocaleLowerCase("tr-TR");
-  if (hamKucuk.includes("+18") || hamKucuk.includes("18+")) {
-    return { uygun: false, mesaj: "🚫 +18 veya uygunsuz isim giremezsin!" };
-  }
-
-  const norm = metniNormalizeEt(isim);
-  const birlesik = norm.replace(/[^a-z0-9]/g, "");
-  const tekil = birlesik.replace(/(.)\1+/g, "$1");
-  const kelimeler = norm.split(/[^a-z0-9+]+/).filter(Boolean);
-
-  for (const k of kelimeler) {
-    const kTekil = k.replace(/(.)\1+/g, "$1");
-    if (TAM_YASAKLI.includes(k) || TAM_YASAKLI.includes(kTekil)) {
-      return { uygun: false, mesaj: "🚫 +18 veya uygunsuz isim giremezsin!" };
-    }
-  }
-  if (TAM_YASAKLI.includes(birlesik) || TAM_YASAKLI.includes(tekil)) {
-    return { uygun: false, mesaj: "🚫 +18 veya uygunsuz isim giremezsin!" };
-  }
-  for (const yasak of PARCA_YASAKLI) {
-    if (birlesik.includes(yasak) || tekil.includes(yasak)) {
-      return { uygun: false, mesaj: "🚫 +18 veya uygunsuz isim giremezsin!" };
-    }
-  }
-
   return { uygun: true, isim };
 }
 
