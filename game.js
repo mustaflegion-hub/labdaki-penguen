@@ -1640,7 +1640,7 @@ function finalBossGuncelle() {
       bossVideolariBaslat(["video/oyun_sonu.mp4"], () => {
         seviyeSonuGoster(
           "🏆 TEBRİKLER! OYUN BİTTİ!",
-          `Final Boss'u yenerek laboratuvar macerasını tamamladın!\nToplam Ölüm Sayın: ${olumSayisi}`,
+          `Final Boss'u yenerek aileni kurtardın ve oyunutamamladın!\nToplam Ölüm Sayın: ${olumSayisi}`,
           true
         );
       });
