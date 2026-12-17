@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lab Penguenin'in Macerası</title>
+  <title>Lab Pengueninin Macerası</title>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -383,7 +383,7 @@
   </div>
 
   <div id="anaMenu" class="ekran gizli">
-    <h1>LABDAKİ PENGUENİN MACERASI</h1>
+    <h1>LAB PENGUENİNİN MACERASI</h1>
     <button class="buz-btn" onclick="zorlukSeciminiAc()">OYNA</button>
     <button class="buz-btn ikincil" onclick="skorTablosuAc()">🏆 SKOR TABLOSU</button>
     <button class="buz-btn ikincil" onclick="introyuTekrarIzle()">Hikayeyi Tekrar İzle</button>
@@ -538,9 +538,7 @@
     girisMuzik.volume = 0.4;
     menuMuzik.volume = 0.4;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      arkaPlanVideo.pause();
-    }
+    arkaPlanVideo.play().catch(() => {});
 
     function girisMuzigiBaslat() {
       if (baslangicEkrani.classList.contains("gizli")) return;
@@ -603,9 +601,7 @@
         arkaPlanVideo.setAttribute("src", "video/arkaplan.mp4");
         arkaPlanVideo.load();
       }
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        arkaPlanVideo.play();
-      }
+     arkaPlanVideo.play().catch(() => {});
       menuMuzik.currentTime = 0;
       menuMuzik.play().catch(() => {});
     }
