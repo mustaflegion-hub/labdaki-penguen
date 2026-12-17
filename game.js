@@ -532,7 +532,7 @@ function boslukKirp(img) {
 }
 
 function resimYukle(isim, kirp = true) {
-  const uzantilar = ["png", "jpg"];
+  const uzantilar = ["png", "jpg","jpeg", "webp"];
   let idx = 0;
   const img = new Image();
   img.onload = () => {
@@ -562,7 +562,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "boss_final_p3_dur", "boss_final_p3_yukari", "boss_final_p3_yer", "boss_final_p3_one", "boss_final_p3_zipla",
       "sarkit", "ayakkabi", "kalkan", "harita", "migfer", "gizemli_tas", "kilic", "kahve"
     ].forEach(ad => resimYukle(ad, true));
-    ["bg1", "bg2", "bg3", "bg4"].forEach(ad => resimYukle(ad, false));
+   ["bg1", "bg2", "bg3", "bg4", "bg_boss", "bg5", "boss_bg"].forEach(ad => resimYukle(ad, false));
   }, 150);
 });
 
