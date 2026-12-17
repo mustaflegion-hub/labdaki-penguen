@@ -947,8 +947,8 @@ window.addEventListener("keydown", e => {
   }
   tuslar[e.code] = true;
   if (e.code === "KeyT" && oyunAktif) tamEkranYap();
-  if (e.code === "KeyR" && oyunAktif && !seviyeBitti && !videoOynuyor && (!finalBoss || finalBoss.durum !== "oluyor")) {
-    hasarAl(true);
+   if (e.code === "KeyR" && !e.repeat && oyunAktif && !seviyeBitti && !videoOynuyor && !SEVIYELER[mevcutSeviye].bossOdasi) {
+    hasarsizBasaDon();
   }
 });
 window.addEventListener("keyup", e => tuslar[e.code] = false);
@@ -1640,7 +1640,7 @@ function finalBossGuncelle() {
       bossVideolariBaslat(["video/oyun_sonu.mp4"], () => {
         seviyeSonuGoster(
           "🏆 TEBRİKLER! OYUN BİTTİ!",
-          `Final Boss'u yenerek aileni kurtardın ve oyunutamamladın!\nToplam Ölüm Sayın: ${olumSayisi}`,
+          `Final Boss'u yenerek aileni kurtardın ve oyunu tamamladın!\nToplam Ölüm Sayın: ${olumSayisi}`,
           true
         );
       });
@@ -3541,9 +3541,50 @@ mobilTekTikBagla("btnKahve", () => {
   }
 });
 
+function hasarsizBasaDon() {
+  const veri = SEVIYELER[mevcutSeviye];
+  if (veri.bossOdasi) return;
+
+  oyuncu.x = baslangicX;
+  oyuncu.y = baslangicY;
+  oyuncu.vx = 0;
+  oyuncu.vy = 0;
+  oyuncu.dokunulmazlik = 45;
+  oyuncu.kafaVurusKilidi = false;
+  geriTepmeSuresi = 0;
+  bossArenada = false;
+  duvarX = 0;
+  sarkitSayac = veri.sarkitAralik || 137;
+  sarkitlar = [];
+  mermiler = [];
+  karDalgalari = [];
+  isinlar = [];
+  ejderhalar = [];
+  sokDalgalari = [];
+
+  if (veri.engelSure && !kilicAlindi) {
+    engelSayac = veri.engelSure;
+    duvarAktif = false;
+    buzEngeller = [];
+    for (let s = 0; s < veri.harita.length; s++) {
+      for (let k = 0; k < veri.harita[s].length; k++) {
+        if (veri.harita[s][k] === "I") {
+          buzEngeller.push({ x: k * KARE, y: s * KARE, w: KARE, h: KARE });
+        }
+      }
+    }
+  } else if (veri.duvarHiz) {
+    engelSayac = 0;
+    buzEngeller = [];
+    duvarAktif = true;
+  }
+
+  kameraX = veri.gizliSolSinir ? veri.gizliSolSinir * KARE : 0;
+}
+
 window.mobilYenile = function () {
-  if (oyunAktif && !seviyeBitti && !videoOynuyor && (!finalBoss || finalBoss.durum !== "oluyor")) {
-    hasarAl(true);
+  if (oyunAktif && !seviyeBitti && !videoOynuyor && !SEVIYELER[mevcutSeviye].bossOdasi) {
+    hasarsizBasaDon();
   }
 };
 
