@@ -547,7 +547,7 @@ function resimYukle(isim, kirp = true) {
   img.src = `img/${isim}.${uzantilar[0]}`;
 }
 
-window.addEventListener("load", () => {
+window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
     [
       "penguen_dur", "penguen_yuru1", "penguen_yuru2", "penguen_zipla",
@@ -563,7 +563,7 @@ window.addEventListener("load", () => {
       "sarkit", "ayakkabi", "kalkan", "harita", "migfer", "gizemli_tas", "kilic", "kahve"
     ].forEach(ad => resimYukle(ad, true));
     ["bg1", "bg2", "bg3", "bg4"].forEach(ad => resimYukle(ad, false));
-  }, 600);
+  }, 150);
 });
 
 
